@@ -297,15 +297,23 @@
         return `${h12}:${m.toString().padStart(2, '0')} ${ampm}`;
     }
 
-    function generateSlots(open, close, duration) {
+    // Lays out appointments back to back from opening time (e.g. 7:00, 7:40, 8:20 for
+    // 40-min cuts) so no time is wasted between them. When a slot would overlap an
+    // existing booking, the next slot starts right when that booking ends.
+    function generateSlots(open, close, duration, taken = []) {
         const slots = [];
         let cur = timeToMins(open);
         const end = timeToMins(close);
         while (cur + duration <= end) {
+            const clashes = taken.filter(r => cur < r.end && cur + duration > r.start);
+            if (clashes.length) {
+                cur = Math.max(...clashes.map(r => r.end));
+                continue;
+            }
             const hStr = Math.floor(cur / 60).toString().padStart(2, '0');
             const mStr = (cur % 60).toString().padStart(2, '0');
             slots.push({ value: `${hStr}:${mStr}`, label: minsTo12(cur) });
-            cur += 30;
+            cur += duration;
         }
         return slots;
     }
@@ -442,8 +450,7 @@
         // Any existing booking (pending or confirmed) takes its slot off the list
         let taken = [];
         try { taken = await getTakenRanges(dateVal); } catch (e) {}
-        const slots = generateSlots(cfg.open, cfg.close, svc.duration)
-            .filter(s => isSlotFree(s.value, svc.duration, taken));
+        const slots = generateSlots(cfg.open, cfg.close, svc.duration, taken);
 
         if (slots.length === 0) {
             dateMessage.textContent = 'No time slots available for this service on the selected date.';
