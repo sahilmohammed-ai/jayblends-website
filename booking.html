@@ -136,7 +136,7 @@
                         </svg>
                     </div>
                     <h3 class="font-display text-2xl text-primary mb-2">Haircut</h3>
-                    <p class="text-gray-500 text-sm mb-4">~40 minutes</p>
+                    <p class="text-gray-500 text-sm mb-4">~30 minutes</p>
                     <div class="text-4xl font-bold text-accent mb-2">$25</div>
                     <p class="text-gray-500 text-sm">Friday, Saturday & Sunday</p>
                 </div>
@@ -277,7 +277,7 @@
     const DAY_NAMES = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
 
     const SERVICE_CONFIG = {
-        'haircut':       { label: 'Haircut',        duration: 40, price: 25, sundayPrice: 25 },
+        'haircut':       { label: 'Haircut',        duration: 30, price: 25, sundayPrice: 25 },
         'haircut-beard': { label: 'Haircut + Beard', duration: 45, price: 25, sundayPrice: 25 }
     };
 
@@ -297,8 +297,8 @@
         return `${h12}:${m.toString().padStart(2, '0')} ${ampm}`;
     }
 
-    // Lays out appointments back to back from opening time (e.g. 7:00, 7:40, 8:20 for
-    // 40-min cuts) so no time is wasted between them. When a slot would overlap an
+    // Lays out appointments back to back from opening time (e.g. 7:00, 7:30, 8:00 for
+    // 30-min cuts) so no time is wasted between them. When a slot would overlap an
     // existing booking, the next slot starts right when that booking ends.
     function generateSlots(open, close, duration, taken = []) {
         const slots = [];
